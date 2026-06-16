@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Natuveris Box - Tableau de Bord Marketing</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f4; color: #2d3436; }
+        .header { background: linear-gradient(135deg, #2e7d32 0%, #4caf50 50%, #81c784 100%); color: white; padding: 30px 40px; }
+        .header h1 { font-size: 28px; margin-bottom: 8px; }
+        .header p { opacity: 0.9; font-size: 16px; }
+        .header .badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 6px 16px; border-radius: 20px; font-size: 13px; margin-top: 12px; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 30px 40px; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 40px; }
+        .kpi-card { background: white; border-radius: 16px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); position: relative; overflow: hidden; }
+        .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+        .kpi-card.green::before { background: linear-gradient(90deg, #2e7d32, #66bb6a); }
+        .kpi-card.orange::before { background: linear-gradient(90deg, #ef6c00, #ffa726); }
+        .kpi-card.blue::before { background: linear-gradient(90deg, #1565c0, #42a5f5); }
+        .kpi-card.purple::before { background: linear-gradient(90deg, #6a1b9a, #ab47bc); }
+        .kpi-icon { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 16px; }
+        .kpi-card.green .kpi-icon { background: #e8f5e9; color: #2e7d32; }
+        .kpi-card.orange .kpi-icon { background: #fff3e0; color: #ef6c00; }
+        .kpi-card.blue .kpi-icon { background: #e3f2fd; color: #1565c0; }
+        .kpi-card.purple .kpi-icon { background: #f3e5f5; color: #6a1b9a; }
+        .kpi-label { font-size: 13px; color: #78909c; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .kpi-value { font-size: 32px; font-weight: 700; color: #2d3436; margin-bottom: 8px; }
+        .kpi-change { font-size: 13px; display: flex; align-items: center; gap: 4px; }
+        .kpi-change.positive { color: #2e7d32; }
+        .kpi-change.negative { color: #e53935; }
+        .section-title { font-size: 20px; font-weight: 600; color: #2e7d32; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .section-title::before { content: ''; width: 4px; height: 24px; background: #2e7d32; border-radius: 2px; }
+        .card { background: white; border-radius: 16px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); margin-bottom: 30px; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 14px 16px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: #78909c; border-bottom: 2px solid #e8e8e8; }
+        td { padding: 16px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+        tr:hover { background: #f8faf8; }
+        .status { padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .status.done { background: #e8f5e9; color: #2e7d32; }
+        .status.active { background: #fff8e1; color: #f57c00; }
+        .status.planned { background: #e3f2fd; color: #1976d2; }
+        .channel-tag { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; margin: 2px; display: inline-block; }
+        .channel-social { background: #fce4ec; color: #c2185b; }
+        .channel-influencer { background: #e1bee7; color: #7b1fa2; }
+        .channel-press { background: #e0e0e0; color: #424242; }
+        .channel-partner { background: #c8e6c9; color: #2e7d32; }
+        .channel-seo { background: #bbdefb; color: #1565c0; }
+        .channel-email { background: #fff9c4; color: #f9a825; }
+        .priority { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+        .priority.high { background: #e53935; }
+        .priority.medium { background: #fb8c00; }
+        .priority.low { background: #43a047; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .risk-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .risk-item { padding: 20px; border-radius: 12px; border: 1px solid #e0e0e0; }
+        .risk-item.high-risk { border-color: #ffcdd2; background: #fff5f5; }
+        .risk-item.medium-risk { border-color: #ffe0b2; background: #fff8f0; }
+        .risk-item.low-risk { border-color: #c8e6c9; background: #f5faf5; }
+        .risk-title { font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+        .risk-desc { font-size: 13px; color: #666; }
+        .risk-level { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 4px; text-transform: uppercase; }
+        .risk-level.high { background: #ffcdd2; color: #c62828; }
+        .risk-level.medium { background: #ffe0b2; color: #ef6c00; }
+        .risk-level.low { background: #c8e6c9; color: #2e7d32; }
+        .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .summary-item { text-align: center; padding: 20px; background: #f8faf8; border-radius: 12px; }
+        .summary-number { font-size: 28px; font-weight: 700; color: #2e7d32; }
+        .summary-label { font-size: 13px; color: #78909c; margin-top: 4px; }
+        .footer { text-align: center; padding: 30px; color: #78909c; font-size: 13px; }
+        @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .two-col { grid-template-columns: 1fr; } .risk-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } .container { padding: 20px; } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🌿 Natuveris Box</h1>
+        <p>Tableau de Bord Marketing — Plan d'Action 2025</p>
+        <span class="badge">📅 Dernière mise à jour : Juin 2025</span>
+    </div>
+
+    <div class="container">
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card green">
+                <div class="kpi-icon">💰</div>
+                <div class="kpi-label">CA Mensuel</div>
+                <div class="kpi-value">12 450 €</div>
+                <div class="kpi-change positive">↑ +18% vs mois dernier</div>
+            </div>
+            <div class="kpi-card orange">
+                <div class="kpi-icon">👥</div>
+                <div class="kpi-label">Abonnés Actifs</div>
+                <div class="kpi-value">1 847</div>
+                <div class="kpi-change positive">↑ +92 nouveaux ce mois</div>
+            </div>
+            <div class="kpi-card blue">
+                <div class="kpi-icon">🔄</div>
+                <div class="kpi-label">Taux de Rétention</div>
+                <div class="kpi-value">87%</div>
+                <div class="kpi-change positive">↑ +3 points vs Q1</div>
+            </div>
+            <div class="kpi-card purple">
+                <div class="kpi-icon">📊</div>
+                <div class="kpi-label">Coût d'Acquisition</div>
+                <div class="kpi-value">8,20 €</div>
+                <div class="kpi-change positive">↓ -12% vs moyenne secteur</div>
+            </div>
+        </div>
+
+        <!-- Marketing Action Plan -->
+        <div class="card">
+            <h2 class="section-title">Plan d'Action Marketing</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Période</th>
+                        <th>Actions</th>
+                        <th>Canaux</th>
+                        <th>Budget</th>
+                        <th>KPIs Cibles</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="white-space:nowrap">Jan-Fév 2025</td>
+                        <td>Lancement campagne "Printemps Vert" — Refonte identité visuelle eco-friendly</td>
+                        <td><span class="channel-tag channel-social">Instagram</span> <span class="channel-tag channel-email">Emailing</span></td>
+                        <td>3 200 €</td>
+                        <td>+250 abonnés, 12%打开率</td>
+                        <td><span class="status done">✓ Terminé</span></td>
+                    </tr>
+                    <tr>
+                        <td style="white-space:nowrap">Mars 2025</td>
+                        <td>Partenariat Yuka — Badge "Excellent choix eco"</td>
+                        <td><span class="channel-tag channel-partner">Partenariat</span> <span class="channel-tag channel-social">Réseaux</span></td>
+                        <td>1 500 €</td>
+                        <td>15K impressions, +5% conversions</td>
+                        <td><span class="status done">✓ Terminé</span></td>
+                    </tr>
+                    <tr>
+                        <td style="white-space:nowrap">Avril 2025</td>
+                        <td>Campagne influenceur @maison.verte (5 posts) + unboxing</td>
+                        <td><span class="channel-tag channel-influencer">Influenceur</span></td>
+                        <td>4 800 €</td>
+                        <td>50K portée, 800 engagements</td>
+                        <td><span class="status done">✓ Terminé</span></td>
+                    </tr>
+                    <tr>
+                        <td style="white-space:nowrap">Mai 2025</td>
+                        <td>Programme de parrainage "Invitez vos amis" — 2ème box gratuite</td>
+                        <td><span class="channel-tag channel-email">Emailing</span> <span class="channel-tag channel-social">Social</span></td>
+                        <td>800 €</td>
+                        <td>120 parrains actifs, 45 nouveaux</td>
+                        <td><span class="status active">⚡ En cours</span></td>
+                    </tr>
+                    <tr>
+                        <td style="white-space:nowrap">Juin 2025</td>
+                        <td>SEO + Blog eco-lifestyle (8 articles) + Google Ads</td>
+                        <td><span class="channel-tag channel-seo">SEO</span> <span class="channel-tag channel-press">Ads</span></td>
+                        <td>2 400 €</td>
+                        <td>3K visits/mois blog, CPA < 10€</td>
+                        <td><span class="status active">⚡ En cours</span></td>
+                    </tr>
+                    <tr>
+                        <td style="white-space:nowrap">Juil-Août 2025</td>
+                        <td>Édition limitée "Vacances Eco" + Box été + collab ESAT local</td>
+                        <td><span class="channel-tag channel-partner">Partenariat</span> <span class="channel-tag channel-social">Social</span></td>
+                        <td>5 500 €</td>
+                        <td>500 ventes été, 50 artworks ESAT</td>
+                        <td><span class="status planned">📋 Planifié</span></td>
+                    </tr>
+                    <tr>
+                        <td style="white-space:nowrap">Sept-Oct 2025</td>
+                        <td>Rentrée eco : kit retour au bureau durable + École des Ambassadeurs</td>
+                        <td><span class="channel-tag channel-email">Emailing</span> <span class="channel-tag channel-press">Presse</span></td>
+                        <td>3 800 €</td>
+                        <td>1K inscriptions ambassadeurs</td>
+                        <td><span class="status planned">📋 Planifié</span></td>
+                    </tr>
+                    <tr>
+                        <td style="white-space:nowrap">Nov-Déc 2025</td>
+                        <td>Black Friday eco + Noël responsable + offre d'abonnement 2 ans</td>
+                        <td><span class="channel-tag channel-social">Tous canaux</span></td>
+                        <td>6 000 €</td>
+                        <td>+300 abonnés, CA +40K€</td>
+                        <td><span class="status planned">📋 Planifié</span></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div style="margin-top: 24px; display: flex; gap: 24px; flex-wrap: wrap;">
+                <div class="summary-item"><div class="summary-number">27 500 €</div><div class="summary-label">Budget total 2025</div></div>
+                <div class="summary-item"><div class="summary-number">1 847</div><div class="summary-label">Objectif abonnés fin 2025</div></div>
+                <div class="summary-item"><div class="summary-number">89K €</div><div class="summary-label">Objectif CA annuel</div></div>
+            </div>
+        </div>
+
+        <!-- Two Column Layout -->
+        <div class="two-col">
+            <!-- Partner Tracking -->
+            <div class="card">
+                <h2 class="section-title">Suivi des Partenariats</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Partenaire</th>
+                            <th>Type</th>
+                            <th>Statut</th>
+                            <th>Performance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Yuka</strong></td>
+                            <td><span class="channel-tag channel-partner">Appli Santé</span></td>
+                            <td><span class="status done">✓ Actif</span></td>
+                            <td style="color: #2e7d32; font-weight: 600;">★★★★★ +15% conversion</td>
+                        </tr>
+                        <tr>
+                            <td><strong>@maison.verte</strong></td>
+                            <td><span class="channel-tag channel-influencer">Influenceur</span></td>
+                            <td><span class="status done">✓ Actif</span></td>
+                            <td style="color: #2e7d32; font-weight: 600;">★★★★★ 50K portée</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ESAT local</strong></td>
+                            <td><span class="channel-tag channel-partner">Artisanat</span></td>
+                            <td><span class="status active">⚡ En cours</span></td>
+                            <td style="color: #f57c00; font-weight: 600;">★★★☆☆ En negotiation</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Magazine Kaizen</strong></td>
+                            <td><span class="channel-tag channel-press">Presse</span></td>
+                            <td><span class="status planned">📋 Planifié</span></td>
+                            <td style="color: #78909c;">En attente</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Risk Matrix -->
+            <div class="card">
+                <h2 class="section-title">Matrice des Risques</h2>
+                <div class="risk-grid">
+                    <div class="risk-item high-risk">
+                        <div class="risk-title"><span class="priority high"></span>Approvisionnement ESAT</div>
+                        <div class="risk-desc">Délai de productionvariable + dépendance structurelle</div>
+                        <span class="risk-level high">Risque Élevé</span>
+                    </div>
+                    <div class="risk-item medium-risk">
+                        <div class="risk-title"><span class="priority medium"></span>Saisonnalité Q3</div>
+                        <div class="risk-desc">Baisse订购 historique en été — anticiper stock</div>
+                        <span class="risk-level medium">Risque Moyen</span>
+                    </div>
+                    <div class="risk-item medium-risk">
+                        <div class="risk-title"><span class="priority medium"></span>Dépendance réseaux sociaux</div>
+                        <div class="risk-desc">Algorithme changeant — CPA pourrait augmenter</div>
+                        <span class="risk-level medium">Risque Moyen</span>
+                    </div>
+                    <div class="risk-item low-risk">
+                        <div class="risk-title"><span class="priority low"></span>Conformité réglementaire</div>
+                        <div class="risk-desc">Normes bio à jour + certifications en cours</div>
+                        <span class="risk-level low">Risque Faible</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            🌿 Natuveris Box — Tableau de Bord Marketing 2025 — Document interne confidentiel
+        </div>
+    </div>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"8607d2a720d14b038279025b2b5a82e5","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
